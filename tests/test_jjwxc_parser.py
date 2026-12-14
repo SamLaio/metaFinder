@@ -92,3 +92,15 @@ def test_description_stops_at_next_book_promotion_but_skips_leading_notice():
 
     text = "文案\n《別本》預收，點進專欄收藏\n少女穿越成反派家的女兒。\n下一本預收《古樹》\n這是另一位主角的故事。\n內容標籤："
     assert _jjwxc_description(text) == "少女穿越成反派家的女兒。"
+
+
+def test_jjwxc_next_book_sweet_romance_promotion_does_not_pollute_description_or_tags():
+    for marker in ("———推推下一本先婚后爱小甜饼！《另一段故事》", "★推推下本新作《另一段故事》"):
+        html = f'''<title>《琴聲》作者甲_晋江文学城_【原创小说|言情小说】</title>
+        <body>文案\n她學習鋼琴，意外後重新尋找真正的愛。\n{marker}\n推理小說家遭遇犯罪，還畫起漫畫。\n內容標籤：\n都市\n一句話簡介：重新相愛\n文章類型：\n原創-言情-近代現代-愛情</body>'''
+        result = GenericPageParser().parse_html('https://www.jjwxc.net/onebook.php?novelid=12345', html)
+        assert result.metadata.description == '她學習鋼琴，意外後重新尋找真正的愛。'
+        assert not {'推理', '犯罪', '漫畫'} & set(result.metadata.tags)
+        assert '都市' in result.metadata.tags
+    from metafinder.sources.generic import _jjwxc_description
+    assert _jjwxc_description('文案\n她說下一本書要送給自己。\n內容標籤：') == '她說下一本書要送給自己。'

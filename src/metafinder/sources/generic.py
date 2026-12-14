@@ -819,7 +819,7 @@ def _jjwxc_description(text: str) -> str | None:
     for line in lines[start:]:
         if line in stops or any(line.startswith(stop) for stop in stops):
             break
-        if chunks and re.search(r"預收|预收|新坑|下(?:一)?本[：:《]|新文[《：:]", line):
+        if chunks and re.search(r"預收|预收|新坑|下(?:一)?本[：:《]|新文[《：:]|^(?:[—\-＝=★☆～~!！]\s*)*推推下(?:一)?本", line):
             break
         if any(
             marker in line
